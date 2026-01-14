@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Journey | Happy Birthday</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --accent: #e0aaff;
+            --text: #ffffff;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Ambient Background */
+        .glow {
+            position: fixed;
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, rgba(157, 78, 221, 0.15) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+        }
+
+        /* Glass Container */
+        .stage {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            padding: 3rem;
+            border-radius: 24px;
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #b0b0b0;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            padding: 1rem 2.5rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Hidden Sections */
+        .hidden { display: none; opacity: 0; }
+
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow" style="top: -10%; right: -10%;"></div>
+    <div class="glow" style="bottom: -10%; left: -10%;"></div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <section id="step1" class="stage">
+        <div class="card">
+            <h1 id="title1">Today isn't just <br><i>any</i> day.</h1>
+            <p>I built this small space in the digital world specifically for you. Are you ready to see why?</p>
+            <button class="btn" onclick="nextStep(2)">Begin the Journey</button>
+        </div>
+    </section>
+
+    <section id="step2" class="stage hidden">
+        <div class="card">
+            <h1>The World is Brighter with You.</h1>
+            <p>In a world of billions, your energy, your laugh, and your presence stand out the most. This year, I wanted to make sure you felt as celebrated as you deserve to be.</p>
+            <button class="btn" onclick="nextStep(3)">Keep Going</button>
+        </div>
+    </section>
+
+    <section id="step3" class="stage hidden">
+        <div class="card">
+            <h1 style="color: var(--accent);">Happy Birthday!</h1>
+            <p>To my favorite person. May your year be filled with as much magic as you bring to everyone around you. This is your moment.</p>
+            <button class="btn" onclick="celebrate()">Make a Wish</button>
+        </div>
+    </section>
+
+    <script>
+        function nextStep(step) {
+            const current = document.querySelector('.stage:not(.hidden)');
+            const next = document.getElementById('step' + step);
+            const progress = (step / 3) * 100;
+
+            document.getElementById('progressBar').style.width = progress + '%';
+
+            gsap.to(current, {
+                opacity: 0,
+                y: -20,
+                duration: 0.5,
+                onComplete: () => {
+                    current.classList.add('hidden');
+                    next.classList.remove('hidden');
+                    gsap.fromTo(next, 
+                        { opacity: 0, y: 20 }, 
+                        { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }
+                    );
+                }
+            });
+        }
+
+        function celebrate() {
+            const duration = 5 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+              return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function() {
+              const timeLeft = animationEnd - Date.now();
+
+              if (timeLeft <= 0) {
+                return clearInterval(interval);
+              }
+
+              const particleCount = 50 * (timeLeft / duration);
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+
+            // Final message change
+            gsap.to(".card h1", { scale: 1.1, duration: 0.5, yoyo: true, repeat: 1 });
+        }
+
+        // Initial animation
+        window.onload = () => {
+            gsap.from(".card", { opacity: 0, scale: 0.9, duration: 1.2, ease: "power4.out" });
+        };
+    </script>
+</body>
+</html>
